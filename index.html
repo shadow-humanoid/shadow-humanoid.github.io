@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>SHADOW — Steering Generalist Humanoid Control through Terrain and Contact Gradients</title>
+  <meta name="description" content="SHADOW adapts human motion to uneven terrain. Watch a Unitree G1 perform flips, climb stairs, recover from pushes and follow a live operator.">
+  <link rel="canonical" href="https://shadow-humanoid.github.io/">
+  <meta property="og:title" content="SHADOW — Steering Generalist Humanoid Control through Terrain and Contact Gradients">
+  <meta property="og:type" content="website">
+  <meta property="og:description" content="Any Motion, Any Terrain. Watch the full SHADOW video and explore real-world trials on a Unitree G1.">
+  <meta property="og:url" content="https://shadow-humanoid.github.io/">
+  <meta property="og:image" content="https://shadow-humanoid.github.io/shadow-cover.png?v=opensomething">
+  <meta property="og:image:alt" content="SHADOW project title and authors, with the five affiliations including SEER Robotics and Open Something">
+  <meta property="og:image:width" content="1168">
+  <meta property="og:image:height" content="670">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA2MCI+CiAgPHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMTQiIGZpbGw9IiMwOTExMWQiLz4KICA8cGF0aCBkPSJNOSAxMCAyMyAxOSAzMCAxNyAzOCAxOSA1MSAxMCA0OCAzMCA1MiAzNSA0MCA0MSAzMCA1MCAyMCA0MSA4IDM1IDEyIDMwWk0xNSAyMCAxOSAzMSAzMCA0MSA0MSAzMSA0NSAyMCAzNiAyNSAzMCAyMyAyNCAyNVoiIGZpbGw9IndoaXRlIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiLz4KICA8cGF0aCBkPSJtMTYgMjcgMTIgNi0zIDItNi0zWm0yOCAwLTEyIDYgMyAyIDYtM1oiIGZpbGw9IiNmZjU2M2UiLz4KPC9zdmc+Cg==">
+  <link rel="preload" href="media/googlesans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/notosans.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+@font-face{font-family:"Google Sans";font-style:normal;font-weight:400;font-display:swap;src:url("media/googlesans.woff2") format("woff2")}
+@font-face{font-family:"Noto Sans";font-style:normal;font-weight:400;font-display:swap;src:url("media/notosans.woff2") format("woff2")}
+:root{--navy:#0a1427;--title:#101e35;--ink:#38465a;--red:#ce2634;--line:#dce2ea;--accent:#254c7c;--width:1344px;font:400 16px/1.5 "Noto Sans",sans-serif;color:var(--ink);background:#fff;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+*,*::before,*::after{box-sizing:border-box}
+body,h1,h2,h3,p,figure{margin:0}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;accent-color:var(--accent)}
+button{border:none;background:none;color:inherit;cursor:pointer;padding:0}
+button,a,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+svg{width:1.12em;height:1.12em;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sprites{position:absolute;width:0;height:0;overflow:hidden}
+video{display:block;width:100%;object-fit:contain;background:#080f1b}
+video:fullscreen{width:100%!important;height:100%!important;object-fit:contain!important;aspect-ratio:auto!important;object-position:center!important;border-radius:0!important;background:#000!important}
+.skip{position:fixed;top:-200px;left:10px;background:white;padding:15px;z-index:10}
+.skip:focus{top:14px}
+:focus-visible{outline:3px solid #4783d6;outline-offset:4px}
+svg text{stroke:none}
+strong{font-weight:700;color:var(--title)}
+.container,.page,.reading,.comparison{margin-inline:auto;width:100%}
+.container{max-width:var(--width)}
+:root{--content-width:min(88%,1680px)}
+.hero{isolation:isolate;position:relative;overflow:hidden;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;background:#0a1730;color:white}
+.backdrop,.backdrop img,.backdrop video,.backdrop::after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.backdrop{z-index:-1}
+.backdrop video{opacity:0;background:transparent}
+.backdrop video.started{opacity:1}
+.backdrop::after{content:"";background:linear-gradient(180deg,rgba(5,14,32,.63),rgba(9,24,49,.53) 30%,rgba(10,23,46,.62) 74%,rgba(4,13,31,.78))}
+.hero-head .container,.resources,.resources a,.code-status,#hero-toggle,.hero-foot,.hero-foot a{display:flex;align-items:center}
+.hero-head .container{justify-content:flex-end;position:relative}
+.resources{font-size:1.25rem;align-items:stretch}
+.resources a{color:#fff;padding:8px 16px;gap:5px;text-shadow:0 1px 6px #02071485}
+.resources svg{height:24px;width:24px}
+.resources a:hover,.hero-foot a:hover{background:#070e2070;color:white;box-shadow:inset 0 -3px 0 #ee4752}
+.code-status{margin:8px 0 8px 16px;min-height:60px;gap:10px;background:#fff;color:var(--title);border-radius:4px;font-size:1.5rem;padding:0 20px}
+.code-status svg{color:var(--navy)}
+.code-status small{font-size:.64em;line-height:1.2;color:#a31f32}
+#hero-toggle{margin-right:auto;justify-content:center;border-radius:50%;width:40px;height:40px;color:#fff;background:#07162d4d;border:1px solid #ffffff61}
+#hero-toggle svg{width:17px;height:17px}
+#hero-toggle:hover{background:#061326ab}
+#hero-toggle span{position:absolute;clip-path:inset(50%);height:1px;width:1px;white-space:nowrap;overflow:hidden}
+.hero-body{display:flex;align-items:center;justify-content:center;padding:48px 24px;flex:1 0 auto;text-align:center}
+.hero-body .container{container-type:inline-size;text-shadow:0 2px 15px rgba(0,7,20,.29)}
+.title,.subtitle{font-family:"Google Sans",sans-serif;letter-spacing:normal}
+.title{font-size:min(12rem,17.5cqw);line-height:1.125;font-weight:600}
+.subtitle{font-weight:400;line-height:1.25;color:rgba(255,255,255,.92);font-size:min(4rem,5.21cqw);margin:4px auto 24px}
+.publication,.credits{font-style:italic;color:rgba(255,255,255,.93)}
+.publication{font-size:min(2rem,3.6cqw);line-height:1.5}
+.publication a:hover,.credits:hover{color:white}
+.credits{display:block;font-size:min(1.5rem,2.04cqw);line-height:1.5}
+.names div{display:flex;gap:0 .36em;flex-wrap:wrap;justify-content:center}
+.names span{white-space:nowrap}
+sup{font-weight:400;line-height:0;vertical-align:super;font-size:.61em;margin-left:.12em}
+.hero-foot{width:100%;font-size:clamp(1rem,1.48vw,1.25rem);align-items:stretch;line-height:1.5}
+.hero-foot a{padding:10px clamp(8px,1.3vw,20px);border:1px solid transparent;border-bottom:0;flex:1 1 auto;justify-content:center;text-align:center;color:#fffffff2;text-shadow:0 1px 4px #080f1b99}
+.section,.footer .container{width:var(--content-width);max-width:none;margin-inline:auto}
+.section{padding:48px 0}
+.section h2{font-size:3rem;line-height:1.125;font-weight:600;color:var(--title);text-align:center;margin-bottom:24px}
+.reading p{text-align:justify;text-wrap:pretty}
+@media(min-width:769px){
+  .hero-head .container{width:var(--content-width);max-width:none}
+  #demos .reading p,.terrain .reading p,.method .reading p{text-align:center;text-wrap:balance}
+  .film-section{scroll-margin-top:clamp(-126px,calc(100svh - min(49.87vw,952px) - 140px),0px)}
+}
+p+p{margin-top:1em}
+.overview{padding-block:80px 32px;font-size:1.25rem;line-height:1.4}
+.overview p+p{margin-top:24px}
+.film{position:relative;overflow:hidden;isolation:isolate;background:var(--navy)}
+#film{aspect-ratio:30/17}
+#film[controls]{max-height:98svh}
+#film:not([controls]){width:100.603%;aspect-ratio:1168/656;object-fit:cover;object-position:left top}
+#start{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center}
+#start span{display:grid;place-items:center;height:auto;width:4.5%;min-width:26px;aspect-ratio:1;border-radius:50%;background:#f8fbff;color:#0a1e39;box-shadow:0 4px 30px #0006;transition:transform .2s}
+#start:hover span{transform:scale(1.055)}
+#start svg{width:41%;height:auto;margin-left:4%}
+#start:focus-visible{outline-offset:-6px}
+.chapters{display:flex;align-items:stretch;justify-content:space-between;column-gap:12px;margin-top:22px}
+.chapters button{text-align:left;display:grid;gap:6px;font-size:clamp(13px,1.08vw,17px);letter-spacing:-.014em;font-weight:600;padding:12px 0 0;border-top:2px solid var(--line);flex:auto}
+.chapters button:hover,.chapters button[aria-current]{color:#105c9b;border-color:#2169a7}
+.chapters time{font-variant-numeric:tabular-nums;font-size:.9em;color:var(--accent);font-weight:550}
+#start span{position:relative;top:-.7%;color:var(--red);background:white}
+.chapters{margin-top:16px;gap:10px}
+.chapters button{font-weight:400;letter-spacing:0;font-size:.875rem;gap:2px;padding-top:8px}
+.chapters time{font-size:.875rem;color:var(--accent)}
+.chapters button:hover,.chapters button[aria-current]{color:var(--title);border-color:var(--red)}
+.comparison{margin-top:32px}
+.sync{display:flex;align-items:center;gap:12px;margin:0 auto 22px;flex-wrap:wrap}
+.sync button{display:flex;gap:8px;align-items:center;justify-content:center;padding:7px 14px;border-radius:4px;background:#fff;color:var(--title);border:1px solid #c8d0da;min-height:40px}
+.sync button:hover{border-color:var(--accent)}
+.sync button:first-child{min-width:122px;background:var(--navy);color:white;border-color:var(--navy)}
+.sync svg{width:16px;height:16px}
+.sync input{flex:1 1 120px;min-width:62px;accent-color:var(--red);height:25px;margin:0 4px 0 12px;cursor:pointer}
+.sync output{font-size:.9375rem;font-variant-numeric:tabular-nums}
+.trials{display:grid;grid-template-columns:1.55fr repeat(3,minmax(0,1fr));gap:16px 10px}
+.trials figure{display:flex;flex-direction:column;text-align:center;min-width:0}
+.trials figure:first-child{grid-row:span 2}
+.trials figcaption{line-height:1.5;padding-block:0 8px;color:var(--title);font-weight:600}
+.trials video{aspect-ratio:420/402;min-height:0;background:linear-gradient(#f7f8fa 38%,#eceef2 63%);cursor:pointer}
+.trials figure:first-child video{height:0;flex:1;aspect-ratio:auto;object-fit:contain}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:32px}
+.grid figure{min-width:0}
+.grid video{aspect-ratio:30/17}
+.grid figcaption{margin-top:8px;text-align:center;color:var(--title)}
+.authors h2{font-size:2rem}
+.examples figcaption{margin-top:12px;text-align:left;color:var(--ink);text-wrap:pretty}
+.examples video{aspect-ratio:1080/608;background:#f7f8fa}
+.authors .names{font:400 1.25rem/1.65 "Google Sans",sans-serif;text-align:center;color:var(--title)}
+.authors sup{color:var(--accent)}
+.partners{margin:28px auto 0;display:flex;justify-content:center;gap:clamp(18px,3vw,44px);align-items:center}
+.partners span{display:flex;align-items:center;gap:4px}
+.partners img{display:block;height:clamp(48px,4.5vw,66px);width:auto;object-fit:contain}
+.partners span:first-child img{height:clamp(58px,6vw,91px)}
+.partners sup{font-size:13px;line-height:1;align-self:flex-start;margin:1px 0 0}
+.partners span:first-child sup{margin-top:14px}
+.partners .company{display:block;flex:none;background-image:url("shadow-cover.png?v=opensomething");background-repeat:no-repeat;filter:grayscale(1) contrast(1.75) invert(1)}
+.company.seer{width:clamp(127px,13.7vw,201px);aspect-ratio:307/46;background-size:380.456% auto;background-position:12.19512% 90.86538%}
+.company.open{width:clamp(105px,11.2vw,166px);aspect-ratio:250/69;background-size:467.2% auto;background-position:47.93028% 92.51248%}
+.abstract h2{font-size:1.5rem}
+.footer{padding:48px 0 96px;color:#4a4a4a;background:#fafafa;font-size:1rem;line-height:1.5}
+.attribution{margin-inline:auto;width:100%}
+.footer a{color:#3273dc}
+.footer a:hover{text-decoration:underline;color:#254c7c}
+@media(max-width:1407px){:root{--width:1152px}}
+@media(max-width:1215px){:root{--width:960px}}
+@media(max-width:1023px){
+  :root{--width:100%;--content-width:92%}
+  .overview{padding-block:48px}
+  .hero-foot a{padding-inline:9px}
+  .chapters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:16px}
+  .grid{gap:22px 16px}
+  .partners{gap:18px}
+}
+@media(min-width:769px) and (max-width:920px){
+  .hero-foot{font-size:.95rem}
+  .credits{font-size:2.1cqw}
+  .authors .names{font-size:1.05rem}
+}
+@media(max-width:768px){
+  :root{--content-width:calc(100% - clamp(32px,8vw,48px))}
+  .hero{justify-content:center;align-items:center;text-align:center;padding:48px 24px}
+  .hero-foot{display:none}
+  .hero-body{display:block;flex:none;width:100%;padding:0}
+  .hero-head{order:2;padding:0;margin-top:14px}
+  .hero-head .container{position:static;display:block}
+  .resources{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:10px 5px;font-size:1rem;max-width:535px}
+  .resources a,.code-status{border-radius:1000px;display:inline-flex;justify-content:center;align-items:center;margin:0;padding:0 15px;min-height:40px;gap:5px;background:#0b162bf2;font-size:1rem;color:white}
+  .resources a:hover{background:#192b47;box-shadow:none}
+  .resources svg{width:20px;height:20px}
+  .code-status svg{color:white}
+  .code-status small{color:#f1f3fa;font-size:.8125rem;margin-left:3px}
+  #hero-toggle{position:absolute;bottom:16px;left:16px;width:36px;height:36px}
+  .title{font-size:3rem}
+  .subtitle{font-size:1.5rem;text-wrap:balance}
+  .subtitle br{display:none}
+  .publication{font-size:1.5rem}
+  .credits{font-size:1rem;max-width:550px;margin:10px auto 0}
+  .names div{display:contents}
+  .names{display:flex;justify-content:center;gap:4px 9px;flex-wrap:wrap}
+  .reading,.attribution{max-width:none;width:100%}
+  .overview{font-size:1rem;line-height:1.5}
+  .overview p+p{margin-top:24px}
+  .section h2{font-size:1.5rem}
+  .authors h2,.abstract h2{font-size:1.25rem}
+  #start span{position:absolute;top:auto;bottom:6%;right:4%;width:10%}
+  .chapters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+  .chapters button,.chapters time{font-size:.8125rem}
+  .chapters button{display:flex;align-items:baseline;gap:7px;border:0;padding-top:0;text-align:left}
+  .chapters button[aria-current]{text-decoration:underline;text-underline-offset:4px}
+  .trials{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 8px}
+  .trials figure:first-child{grid-column:1/-1;grid-row:auto}
+  .trials figure:first-child video{height:min(55vw,260px);flex:none}
+  .trials figcaption{font-size:.875rem;padding-bottom:4px}
+  .sync{gap:7px;margin-bottom:14px}
+  .sync button{font-size:.875rem;padding-inline:10px;min-height:38px;gap:6px}
+  .sync button:first-child{min-width:104px}
+  .sync input{flex-basis:100%;order:2;margin:0}
+  .sync output{margin-left:auto;font-size:.8125rem}
+  .grid{grid-template-columns:1fr;gap:26px;margin-top:24px}
+  .authors .names{font-size:1rem}
+  .partners{flex-wrap:wrap;gap:12px 18px;max-width:365px}
+  .partners img{height:38px}
+  .partners span:first-child img{height:50px}
+  .partners sup{font-size:10px}
+  .partners span:first-child sup{margin-top:8px}
+  .company.seer{width:clamp(111px,34vw,144px)}
+  .company.open{width:clamp(94px,29vw,122px)}
+}
+@media(max-width:535px){
+  .names{display:grid;grid-template-columns:1fr 1fr;max-width:395px;margin-inline:auto;gap:5px 4px}
+  .credits,.authors .names{font-size:clamp(13px,4vw,16px)}
+}
+@media(max-width:385px){
+  .resources a{padding-inline:10px;font-size:.9375rem;gap:4px}
+  .hero{padding-inline:16px}
+  .chapters button,.chapters time{font-size:.75rem}
+  .sync{gap:4px}
+  .sync button{min-width:0;padding-inline:7px}
+  .sync button:first-child{min-width:93px}
+  .sync output{font-size:.75rem}
+  .partners{gap:10px}
+}
+@media(max-height:570px) and (orientation:landscape){
+  .hero{padding-block:18px}
+  .title{font-size:3rem}
+  .subtitle{font-size:1.5rem;line-height:1.2;margin-bottom:12px}
+  .credits{font-size:.9rem}
+  .publication{font-size:1.2rem}
+  .hero-body{padding-block:20px}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
+
+/* Copyright 2025 The Google Sans Project Authors (https://github.com/googlefonts/googlesans)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE. */
+  </style>
+</head>
+<body id="top">
+<svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4a1.45 1.45 0 0 1 2.2-1.23l13.1 8a1.45 1.45 0 0 1 0 2.46l-13.1 8A1.45 1.45 0 0 1 5 20Z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9.2 9.2 0 1 1 1.7 7"/></symbol>
+  <symbol id="doc" viewBox="0 0 24 24"><g stroke="none"><path fill="#f4f4f4" d="M4 1h11l6 6v16H4z"/><path fill="#b6b8bb" d="M15 1v6h6z"/><rect x="1" y="10" width="19" height="10" rx="1.4" fill="#df453d"/><text fill="white" font-size="7" font-weight="700" font-family="Arial,sans-serif" x="3.3" y="17.4">PDF</text></g></symbol>
+  <symbol id="archive" viewBox="0 0 24 24"><path stroke="#b9bec4" stroke-width="2.3" d="M5 4.5 18.8 21M18 3.5l-6.3 7.4M9 14 3.6 20"/><path stroke="#da4338" stroke-width="2.7" d="M6 1.5 19 16.8"/></symbol>
+  <symbol id="film-icon" viewBox="0 0 24 24"><rect x="1" y="4.6" width="22" height="14.8" rx="4" fill="#f32e20" stroke="none"/><path fill="#fff" stroke="none" d="m10 8.4 6.4 3.6-6.4 3.6z"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+</svg>
+<a class="skip" href="#video">Skip to the full video</a>
+<main>
+  <section class="hero" aria-labelledby="title">
+    <div class="backdrop" aria-hidden="true">
+      <picture><source media="(max-width: 768px)" srcset="media/reel-portrait.webp"><img src="media/reel.webp" fetchpriority="high" alt=""></picture>
+      <video muted playsinline loop preload="none" id="backdrop" tabindex="-1"><source media="(max-width: 768px)" src="media/reel-portrait.mp4" type="video/mp4"><source src="media/reel.mp4" type="video/mp4"></video>
+    </div>
+    <div class="hero-head">
+      <div class="container">
+        <button id="hero-toggle" hidden><svg aria-hidden="true"><use href="#play"/></svg><span>Play background</span></button>
+        <nav class="resources" aria-label="Project resources">
+          <a class="paper" href="https://arxiv.org/abs/2612.18505" target="_blank" rel="noopener noreferrer" aria-label="Paper on arXiv"><svg aria-hidden="true"><use href="#doc"/></svg>Paper</a>
+          <a class="arxiv" href="https://arxiv.org/pdf/2612.18505" target="_blank" rel="noopener noreferrer" title="Read the arXiv PDF" aria-label="arXiv PDF"><svg aria-hidden="true"><use href="#archive"/></svg>arXiv</a>
+          <a href="#video" data-watch><svg aria-hidden="true"><use href="#film-icon"/></svg>Video</a>
+          <span class="code-status"><svg aria-hidden="true"><use href="#code"/></svg><span>Code</span> <small>Coming soon</small></span>
+        </nav>
+      </div>
+    </div>
+    <div class="hero-body">
+      <div class="container">
+        <h1 class="title" id="title">SHADOW</h1>
+        <p class="subtitle">Steering Generalist Humanoid Control <br>through Terrain and Contact Gradients</p>
+        <p class="publication"><a href="https://arxiv.org/abs/2612.18505" target="_blank" rel="noopener noreferrer">arXiv:2612.18505</a></p>
+        <a class="credits" href="#team" aria-label="See the authors and affiliations"><div class="names"><div><span>Haitong He<sup>1,2,4,5</sup>,</span> <span>Hairuo Wei<sup>1,2,4,5</sup>,</span> <span>Zikang Zhu<sup>1,3,4,5</sup>,</span> <span>Xinrong Yang<sup>1,2</sup>,</span> <span>Yuxuan Nai<sup>1,4,5</sup>,</span></div>
+        <div><span>Yangsheng Ye<sup>4,5</sup>,</span> <span>Qun Wang<sup>4</sup>,</span> <span>Kecheng Qin<sup>1,2</sup>,</span> <span>Zike Yan<sup>1,2</sup>,</span> <span>Zhongyu Li<sup>1,2</sup></span></div>
+      </div></a>
+      </div>
+    </div>
+    <nav class="hero-foot" aria-label="Project sections">
+      <a href="#terrains">Any Motion, Any Terrain</a><a href="#demos">Motion Tracking</a><a href="#stairs">Stairs and Recovery</a><a href="#teleoperation">Whole-body Teleoperation</a><a href="#method">How SHADOW Works</a>
+    </nav>
+  </section>
+  <section class="section overview" id="overview" aria-label="Project overview">
+    <div class="reading">
+      <p>Most human motion recordings are made on flat ground. How can a humanoid follow the same dance on a staircase, where a small change in foot placement can leave half a foot hanging over the edge?</p>
+      <p><strong>SHADOW</strong> uses onboard depth to adapt each step to the terrain. A single controller lets a Unitree G1 climb stairs, perform flips, recover from a push and follow a human operator in real time.</p>
+    </div>
+  </section>
+  <section class="section film-section" id="video" aria-labelledby="film-heading">
+    <div class="page">
+      <h2 id="film-heading">Technical Summary Video</h2>
+    <div class="film">
+      <video id="film" controls controlslist="nodownload" preload="none" playsinline poster="shadow-cover.png?v=opensomething" src="final_shadow.mp4" aria-label="Full SHADOW project video, 2 minutes 33 seconds"></video>
+      <button id="start" hidden aria-label="Play the full project video"><span><svg><use href="#play"/></svg></span></button>
+    </div>
+    <div class="chapters" role="group" aria-label="Play full video from a chapter" hidden>
+      <button data-start="0"><time>0:00</time>Intro</button>
+      <button data-start="11.12"><time>0:11</time>Reference motion</button>
+      <button data-start="23.1"><time>0:23</time>World model</button>
+      <button data-start="39.02"><time>0:39</time>Recovery</button>
+      <button data-start="46.62"><time>0:46</time>Real-world skills</button>
+      <button data-start="78.04"><time>1:18</time>Foot placement</button>
+      <button data-start="93.6"><time>1:33</time>Teleoperation</button>
+    </div>
+    </div>
+  </section>
+  <section class="section terrain" id="terrains" aria-labelledby="terrain-heading">
+    <div class="reading">
+      <h2 id="terrain-heading">Any Motion, Any Terrain</h2>
+      <p>The flat-ground reference sets the rhythm of the dance. Compare the six simulated trials at the same instant. Where does the robot shorten a step or lift a foot higher to clear an obstacle?</p>
+    </div>
+    <div class="comparison">
+    <div class="sync" role="group" aria-label="Synchronized playback" hidden>
+      <button id="together"><svg><use href="#play"/></svg><span>Play all</span></button>
+      <button id="restart"><svg><use href="#i-restart"/></svg>Restart</button>
+      <input type="range" min="0" max="5.96667" step="0.0333333" value="0" aria-label="Seek all seven videos">
+      <output>0:00 / 0:06</output>
+    </div>
+    <div class="trials">
+<figure><figcaption>Flat-ground reference</figcaption><video muted playsinline preload="none" src="media/reference.mp4" poster="media/reference.webp" aria-label="Flat-ground reference"></video></figure>
+<figure><figcaption>Stair ascent</figcaption><video muted playsinline preload="none" src="media/ascent.mp4" poster="media/ascent.webp" aria-label="Stair ascent"></video></figure>
+<figure><figcaption>Stair descent</figcaption><video muted playsinline preload="none" src="media/descent.mp4" poster="media/descent.webp" aria-label="Stair descent"></video></figure>
+<figure><figcaption>Slope</figcaption><video muted playsinline preload="none" src="media/slope.mp4" poster="media/slope.webp" aria-label="Slope"></video></figure>
+<figure><figcaption>Platforms</figcaption><video muted playsinline preload="none" src="media/platforms.mp4" poster="media/platforms.webp" aria-label="Platforms"></video></figure>
+<figure><figcaption>Box obstacles</figcaption><video muted playsinline preload="none" src="media/boxes.mp4" poster="media/boxes.webp" aria-label="Box obstacles"></video></figure>
+<figure><figcaption>Rough ground</figcaption><video muted playsinline preload="none" src="media/rough.mp4" poster="media/rough.webp" aria-label="Rough ground"></video></figure>
+    </div>
+    </div>
+  </section>
+  <div id="demos">
+    <section class="section" id="tracking" aria-labelledby="tracking-title">
+      <div class="reading">
+        <h2 id="tracking-title">Motion Tracking</h2>
+        <p>The same controller runs on a real Unitree G1. As the robot flips off a platform or turns a cartwheel on grass, compare the timing of each takeoff and landing with the reference motion in the inset.</p>
+      </div>
+      <div class="grid page">
+<figure><video controls controlslist="nodownload" loop class="clip" muted playsinline preload="none" src="media/tumble.mp4" poster="media/tumble.webp" aria-label="Walk to side flip"></video><figcaption>Walk to side flip</figcaption></figure>
+<figure><video controls controlslist="nodownload" loop class="clip" muted playsinline preload="none" src="media/roll.mp4" poster="media/roll.webp" aria-label="Forward roll off a platform"></video><figcaption>Forward roll off a platform</figcaption></figure>
+<figure><video controls controlslist="nodownload" loop class="clip" muted playsinline preload="none" src="media/cartwheel.mp4" poster="media/cartwheel.webp" aria-label="Cartwheel on soft grass"></video><figcaption>Cartwheel on soft grass</figcaption></figure>
+<figure><video controls controlslist="nodownload" loop class="clip" muted playsinline preload="none" src="media/platform.mp4" poster="media/platform.webp" aria-label="Side flip off a platform"></video><figcaption>Side flip off a platform</figcaption></figure>
+      </div>
+    </section>
+    <section class="section" id="stairs">
+      <div class="reading">
+        <h2>Stairs and Recovery</h2>
+        <p>Look at the sole as the foot lands on each step. The close-up shows how the foot fits on the tread, and the wider view follows the climb. The last two clips show a side flip on a landing and the robot regaining its balance after two kicks.</p>
+      </div>
+      <div class="grid page">
+<figure><video controls controlslist="nodownload" loop class="clip" muted playsinline preload="none" src="media/feet.mp4" poster="media/feet.webp" aria-label="Foot placement on the stairs"></video><figcaption>Foot placement on the stairs</figcaption></figure>
+<figure><video controls controlslist="nodownload" loop class="clip" muted playsinline preload="none" src="media/steps.mp4" poster="media/steps.webp" aria-label="Climbing a long staircase"></video><figcaption>Climbing a long staircase</figcaption></figure>
+<figure><video controls controlslist="nodownload" loop class="clip" muted playsinline preload="none" src="media/flip.mp4" poster="media/flip.webp" aria-label="Side flip on the landing"></video><figcaption>Side flip on the landing</figcaption></figure>
+<figure><video controls controlslist="nodownload" loop class="clip" muted playsinline preload="none" src="media/balance.mp4" poster="media/balance.webp" aria-label="Recovery from repeated kicks"></video><figcaption>Recovery from repeated kicks</figcaption></figure>
+      </div>
+    </section>
+    <section class="section" id="teleoperation">
+      <div class="reading">
+        <h2>Whole-body Teleoperation</h2>
+        <p>Here the motion comes from a human operator. Watch the robot balance on one leg, lift a bin and adjust its stance when a second person adds weight to the bin.</p>
+      </div>
+      <div class="grid page">
+<figure><video controls controlslist="nodownload" loop class="clip" muted playsinline preload="none" src="media/kick.mp4" poster="media/kick.webp" aria-label="Backpedaling and a side kick"></video><figcaption>Backpedaling and a side kick</figcaption></figure>
+<figure><video controls controlslist="nodownload" loop class="clip" muted playsinline preload="none" src="media/carry.mp4" poster="media/carry.webp" aria-label="Lifting and carrying a bin"></video><figcaption>Lifting and carrying a bin</figcaption></figure>
+<figure><video controls controlslist="nodownload" loop class="clip" muted playsinline preload="none" src="media/perturb.mp4" poster="media/perturb.webp" aria-label="Keeping hold through a pull and a kick"></video><figcaption>Keeping hold through a pull and a kick</figcaption></figure>
+<figure><video controls controlslist="nodownload" loop class="clip" muted playsinline preload="none" src="media/payload.mp4" poster="media/payload.webp" aria-label="Carrying a changing load"></video><figcaption>Carrying a changing load</figcaption></figure>
+      </div>
+    </section>
+  </div>
+  <section class="section method" id="method">
+    <div class="reading">
+      <h2>How SHADOW Works</h2>
+      <p>During training, a differentiable world model predicts how an action will change the robot’s pose and its contacts with the terrain. How can the controller use a poor landing to improve an earlier step?</p>
+      <div class="examples grid">
+<figure><video controls controlslist="nodownload" loop class="clip" muted playsinline preload="none" src="media/contact.mp4" poster="media/contact.webp" aria-label="Terrain and contact prediction"></video><figcaption><strong>Terrain and contact prediction.</strong> The world model predicts contact at nine body sites. The two feet illustrate how it estimates when each foot bears weight.</figcaption></figure>
+<figure><video controls controlslist="nodownload" loop class="clip" muted playsinline preload="none" src="media/link.mp4" poster="media/link.webp" aria-label="Link gradient"></video><figcaption><strong>Link gradient.</strong> Forward kinematics connects predicted joint motion to the terrain. Contact feedback can then reach the earlier actions that shaped a landing.</figcaption></figure>
+<figure><video controls controlslist="nodownload" loop class="clip" muted playsinline preload="none" src="media/foothold.mp4" poster="media/foothold.webp" aria-label="Planar foothold gradient"></video><figcaption><strong>Planar foothold gradient.</strong> When part of a planted foot hangs over an edge, the gradient shifts the foot toward the tread for fuller support.</figcaption></figure>
+<figure><video controls controlslist="nodownload" loop class="clip" muted playsinline preload="none" src="media/recovery.mp4" poster="media/recovery.webp" aria-label="Guided fall recovery"></video><figcaption><strong>Guided fall recovery.</strong> The reference motion continues after a push. The robot gets back up and catches up with the reference.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <section class="section authors" id="team">
+    <div class="page">
+      <h2>Our Team</h2>
+      <div class="names">
+        <div><span>Haitong He<sup>1,2,4,5</sup>,</span> <span>Hairuo Wei<sup>1,2,4,5</sup>,</span> <span>Zikang Zhu<sup>1,3,4,5</sup>,</span> <span>Xinrong Yang<sup>1,2</sup>,</span> <span>Yuxuan Nai<sup>1,4,5</sup>,</span></div>
+        <div><span>Yangsheng Ye<sup>4,5</sup>,</span> <span>Qun Wang<sup>4</sup>,</span> <span>Kecheng Qin<sup>1,2</sup>,</span> <span>Zike Yan<sup>1,2</sup>,</span> <span>Zhongyu Li<sup>1,2</sup></span></div>
+      </div>
+      <div class="partners" aria-label="Affiliations on the project cover">
+        <span><sup>1</sup><img src="media/hkeai.webp" alt="Hong Kong Embodied AI Lab"></span>
+        <span><sup>2</sup><img src="media/cuhk.webp" alt="The Chinese University of Hong Kong"></span>
+        <span><sup>3</sup><img src="media/whu.webp" alt="Wuhan University"></span>
+        <span><sup>4</sup><i class="company seer" role="img" aria-label="SEER Robotics"></i></span>
+        <span><sup>5</sup><i class="company open" role="img" aria-label="开物创新 · Open Something"></i></span>
+      </div>
+
+    </div>
+  </section>
+  <section class="section abstract" id="abstract">
+    <div class="reading">
+      <h2>Abstract</h2>
+      <p>Most human motion recordings show people moving on flat ground. To follow the same motion on stairs or uneven surfaces, a humanoid must change where and when its feet land. We train SHADOW with 44 flat-ground reference clips and sample the terrain independently of each motion.</p>
+      <p>A planar foothold gradient guides the foot away from stair edges. A link gradient carries feedback from predicted contacts to earlier actions. Training continues after falls so the controller can learn to stand up and resume tracking. On a physical Unitree G1, the same controller uses onboard depth to walk, roll, flip and follow a human operator.</p>
+    </div>
+  </section>
+</main>
+<footer class="footer">
+  <div class="container">
+    <div class="attribution">
+      <p>Website template modified from <a href="https://nerfies.github.io/">NeRFies</a> and <a href="https://huy-ha.github.io/scalingup/">Scaling Up Distilling Down</a>.</p>
+      <p>This website is licensed under a <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">Creative Commons Attribution-ShareAlike 4.0 International License</a>.</p>
+      <p>This means you are free to borrow and modify the <a href="https://github.com/nerfies/nerfies.github.io">source code</a> of this website as long as you link back to the <a href="https://nerfies.github.io/">NeRFies</a> page in the footer. Please remember to remove the analytics code included in the header of the website which you do not want on your website.</p>
+    </div>
+  </div>
+</footer>
+<script>
+(() => {
+  'use strict'
+  const one = q => document.querySelector(q)
+  const all = q => [...document.querySelectorAll(q)]
+  const canAutoPlay = !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData
+  const onScreen = (node, fraction, callback) => {
+    const observer = new IntersectionObserver(([e]) => callback(e.isIntersecting && e.intersectionRatio >= fraction), {threshold:[0, fraction]})
+    observer.observe(node)
+  }
+  const indicate = (button, active, label) => {
+    button.querySelector('use').setAttribute('href', active ? '#pause' : '#play')
+    button.querySelector('span').textContent = (active ? 'Pause ' : 'Play ') + label
+  }
+  const hero = one('#backdrop'), background = one('#hero-toggle')
+  let runHero = canAutoPlay
+  background.hidden = false
+  hero.onplaying = () => {hero.classList.add('started'); indicate(background, true, 'background')}
+  hero.onpause = () => indicate(background, false, 'background')
+  const startHero = () => hero.play().catch(() => indicate(background, false, 'background'))
+  background.onclick = () => {
+    runHero = hero.paused
+    if (runHero) startHero()
+    else hero.pause()
+  }
+  onScreen(hero, .04, visible => {if (visible && runHero) startHero(); else hero.pause()})
+
+  const film = one('#film'), start = one('#start'), chapters = all('.chapters button')
+  film.controls = false
+  start.hidden = one('.chapters').hidden = false
+  function watch(time){
+    film.controls = true
+    start.hidden = true
+    film.parentElement.classList.add('playing')
+    if (time !== undefined) film.currentTime = time
+    film.play().catch(() => {})
+    if (document.activeElement === start) film.focus({preventScroll:true})
+  }
+  start.onclick = () => watch()
+  all('[data-watch]').forEach(a => a.onclick = () => watch())
+  chapters.forEach(b => b.onclick = () => {
+    watch(Number(b.dataset.start))
+    film.scrollIntoView({block:'center'})
+  })
+  film.addEventListener('timeupdate', () => {
+    const current = chapters.filter(b => Number(b.dataset.start) <= film.currentTime).pop()
+    chapters.forEach(b => {
+      if (current === b) b.setAttribute('aria-current','true')
+      else b.removeAttribute('aria-current')
+    })
+  })
+  onScreen(film, .01, visible => {
+    if (!visible && !film.paused && !document.fullscreenElement && document.pictureInPictureElement !== film) film.pause()
+  })
+
+  const trials = all('.trials video'), lead = trials[0], together = one('#together')
+  const slider = one('.sync input'), clock = one('.sync output')
+  one('.sync').hidden = false
+  let running = false, requested = canAutoPlay, dragging = false, animation, epoch = 0
+  let preparing, ready = false, target = 0
+  function prepare(){
+    if (preparing) return preparing
+    preparing = Promise.all(trials.map(async v => {
+      try {
+        const response = await fetch(v.src)
+        if (!response.ok) throw new Error()
+        v.src = URL.createObjectURL(await response.blob())
+      } catch {}
+      v.preload = 'auto'
+      v.load()
+    })).then(() => {
+      ready = true
+      if (target > 0) position(target)
+    })
+    return preparing
+  }
+  if (canAutoPlay) {
+    const nearby = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      nearby.disconnect()
+      prepare()
+    }, {rootMargin:'360px 0px'})
+    nearby.observe(one('.trials'))
+  }
+  function position(time){
+    time = Math.min(179 / 30, Math.max(0,time))
+    display(time)
+    target = time
+    if (!ready) {prepare();return}
+    for (const v of trials) v.currentTime = time
+  }
+  function display(time){
+    slider.value = time
+    clock.textContent = '0:0' + Math.min(6,Math.floor(time+.025)) + ' / 0:06'
+  }
+  function synchronize(){
+    if (!running) return
+    if (lead.ended) {position(0); playTogether();return}
+    const time = lead.currentTime
+    if (!dragging) display(time)
+    for (const v of trials.slice(1)) {
+      if (v.readyState >= 2 && !v.seeking && Math.abs(v.currentTime - time) > .085) v.currentTime = time
+    }
+    animation = requestAnimationFrame(synchronize)
+  }
+  function stopTogether(){
+    ++epoch
+    running = false
+    cancelAnimationFrame(animation)
+    trials.forEach(v => v.pause())
+    indicate(together, false, 'all')
+  }
+  async function playTogether(){
+    const token = ++epoch
+    cancelAnimationFrame(animation)
+    running = true
+    try {
+      if (!ready) {
+        together.querySelector('span').textContent = 'Loading…'
+        await prepare()
+        if (epoch !== token) return
+      }
+      indicate(together, true, 'all')
+      await Promise.all(trials.map(v => v.play()))
+      if (epoch !== token) return
+      if (trials.some(v => Math.abs(v.currentTime - lead.currentTime) > .06)) position(Math.min(...trials.map(v => v.currentTime)))
+      synchronize()
+    } catch (e) {
+      if (token !== epoch) return
+      stopTogether()
+      if (e.name !== 'AbortError') together.querySelector('span').textContent = 'Retry videos'
+    }
+  }
+  function toggle(){
+    requested = !running
+    if (requested) playTogether()
+    else {stopTogether();position(ready ? lead.currentTime : target)}
+  }
+  together.onclick = toggle
+  trials.forEach(v => v.onclick = toggle)
+  one('#restart').onclick = () => {requested = true;stopTogether();position(0);playTogether()}
+  slider.oninput = () => {
+    if (!dragging) {dragging = true;stopTogether()}
+    position(+slider.value)
+  }
+  slider.onchange = () => {dragging = false;if (requested) playTogether()}
+  onScreen(one('.terrain'), .06, visible => {
+    if (visible && requested && !dragging) playTogether()
+    if (!visible && running) stopTogether()
+  })
+
+  for (const clip of all('.clip')){
+    let visible = false, resume = canAutoPlay
+    clip.onplay = () => {resume = true}
+    clip.onpause = () => {if (visible && !document.hidden && !clip.ended) resume = false}
+    onScreen(clip, .23, inView => {
+      visible = inView
+      if (!inView && document.pictureInPictureElement !== clip && document.fullscreenElement !== clip) clip.pause()
+      if (inView && resume) clip.play().catch(() => {})
+    })
+  }
+})()
+
+</script>
+</body>
+</html>
